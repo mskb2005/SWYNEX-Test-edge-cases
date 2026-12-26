@@ -1,0 +1,44 @@
+SWYNEX Task 04: Test Edge Cases - Build and Test Commands
+
+=== Windows (PowerShell in VS Code) ===
+$env:Path += ";C:\Program Files\CodeBlocks\MinGW\bin"
+gcc -std=c11 -Wall -Wextra -Werror -pedantic -o menu_cli.exe menu_cli.c
+
+# Run the full automated edge-case suite (27 checks across T01-T16):
+powershell -ExecutionPolicy Bypass -File .\run_tests.ps1
+
+# Manual spot checks:
+.\menu_cli.exe
+.\menu_cli.exe does-not-exist.csv
+.\menu_cli.exe synthetic-zero-byte.csv
+.\menu_cli.exe synthetic-empty.csv
+.\menu_cli.exe synthetic-whitespace.csv
+.\menu_cli.exe synthetic-bad-header.csv
+.\menu_cli.exe synthetic-name-127.csv
+.\menu_cli.exe synthetic-name-128.csv
+.\menu_cli.exe synthetic-id-63.csv
+.\menu_cli.exe synthetic-id-64.csv
+.\menu_cli.exe synthetic-long-line.csv
+.\menu_cli.exe synthetic-out-of-stock.csv
+.\menu_cli.exe synthetic-all-out-of-stock.csv
+.\menu_cli.exe synthetic-invalid.csv
+.\menu_cli.exe synthetic-duplicate-id.csv
+.\menu_cli.exe synthetic-overflow.csv
+.\menu_cli.exe --store synthetic-corrupt-store.txt
+.\menu_cli.exe --store synthetic-truncated-store.txt
+.\menu_cli.exe --store synthetic-bad-magic-store.txt
+.\menu_cli.exe --store synthetic-trailing-store.txt
+
+=== Linux / macOS ===
+gcc -std=c11 -Wall -Wextra -Werror -pedantic -o menu_cli menu_cli.c
+bash run_tests.sh ./menu_cli
+
+# AddressSanitizer + UndefinedBehaviorSanitizer build and test:
+gcc -std=c11 -Wall -Wextra -Werror -pedantic -g -O1 -fsanitize=address,undefined -o menu_cli_san menu_cli.c
+bash run_tests.sh ./menu_cli_san
+
+# Or with Make:
+make build
+make test
+make test-san
+make clean

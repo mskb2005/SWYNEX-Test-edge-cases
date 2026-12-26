@@ -1,0 +1,8 @@
+menu_cli
+menu_cli.exe
+menu_cli_san
+*.o
+*.out
+*.tmp
+*.bak
+test-out-*.txt

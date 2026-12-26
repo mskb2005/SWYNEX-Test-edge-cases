@@ -1,0 +1,512 @@
+SWYNEX C Programming Internship - Curriculum V2 / Task 04: Test edge cases
+Compiler: gcc (Debian 12.2.0-14+deb12u1) 12.2.0 (Linux)
+Standard build: gcc -std=c11 -Wall -Wextra -Werror -pedantic -o menu_cli menu_cli.c (0 warnings)
+Sanitizer build: gcc -std=c11 -Wall -Wextra -Werror -pedantic -g -O1 -fsanitize=address,undefined -o menu_cli_san menu_cli.c (0 warnings)
+
+--- AUTOMATED SUITE (STANDARD BUILD) ---
+=== SWYNEX Task 04 Edge-Case Suite (./menu_cli) ===
+Compiler: gcc (Debian 12.2.0-14+deb12u1) 12.2.0
+[PASS] T01 | rc=0 | Normal practice-data.csv (24 rows, report + save + reload)
+[PASS] T01b | rc=0 | Normal practice-data.csv raw total check
+[PASS] T02 | rc=1 | Missing CSV file (does-not-exist.csv)
+[PASS] T03 | rc=1 | Zero-byte empty file (synthetic-zero-byte.csv)
+[PASS] T04 | rc=1 | Header-only empty CSV (synthetic-empty.csv)
+[PASS] T05 | rc=1 | Whitespace-only CSV (synthetic-whitespace.csv)
+[PASS] T06 | rc=1 | Wrong CSV header (synthetic-bad-header.csv)
+[PASS] T07 | rc=0 | Max valid name length 127 chars + save/reload round-trip
+[PASS] T08 | rc=2 | Over-max name length 128 chars rejected (no truncation)
+[PASS] T09a | rc=0 | Max valid item_id length 63 chars accepted
+[PASS] T09b | rc=2 | Over-max item_id length 64 chars rejected
+[PASS] T10 | rc=2 | Over-max CSV line > 511 chars rejected safely
+[PASS] T11a | rc=0 | Out-of-stock mix: billable subtotal (1 OK = 1000 cents)
+[PASS] T11b | rc=0 | Out-of-stock mix: held-back (3 OVER_STOCK = 6550 cents)
+[PASS] T12 | rc=0 | All rows out of stock: billable subtotal is 0 cents
+[PASS] T13a | rc=0 | Menu update exact stock boundary (ITEM-0001 qty 6->24 stays OK)
+[PASS] T13b | rc=0 | Menu update 1 over stock (ITEM-0001 qty 6->25 flips OVER_STOCK)
+[PASS] T14a | rc=2 | Invalid CSV (6 bad rows rejected)
+[PASS] T14b | rc=2 | Duplicate item_id rejected in CSV
+[PASS] T14c | rc=2 | Line total integer overflow rejected
+[PASS] T15a | rc=0 | Menu invalid choice rejected + clean exit
+[PASS] T15b | rc=0 | Menu malformed quantities rejected (0, -3, 2.5, abc, 3 4, overflow, 520 chars)
+[PASS] T16a | rc=1 | Corrupt END footer rejected on --store
+[PASS] T16b | rc=1 | Truncated snapshot missing END footer rejected
+[PASS] T16c | rc=1 | Wrong snapshot magic header rejected
+[PASS] T16d | rc=1 | Trailing garbage after END footer rejected
+[PASS] T16e | rc=0 | In-menu option 5 rejects corrupt snapshot and keeps 24 records
+=== Summary: 27 passed, 0 failed ===
+
+--- AUTOMATED SUITE (ASAN + UBSAN BUILD) ---
+=== SWYNEX Task 04 Edge-Case Suite (./menu_cli_san) ===
+Compiler: gcc (Debian 12.2.0-14+deb12u1) 12.2.0
+[PASS] T01 | rc=0 | Normal practice-data.csv (24 rows, report + save + reload)
+[PASS] T01b | rc=0 | Normal practice-data.csv raw total check
+[PASS] T02 | rc=1 | Missing CSV file (does-not-exist.csv)
+[PASS] T03 | rc=1 | Zero-byte empty file (synthetic-zero-byte.csv)
+[PASS] T04 | rc=1 | Header-only empty CSV (synthetic-empty.csv)
+[PASS] T05 | rc=1 | Whitespace-only CSV (synthetic-whitespace.csv)
+[PASS] T06 | rc=1 | Wrong CSV header (synthetic-bad-header.csv)
+[PASS] T07 | rc=0 | Max valid name length 127 chars + save/reload round-trip
+[PASS] T08 | rc=2 | Over-max name length 128 chars rejected (no truncation)
+[PASS] T09a | rc=0 | Max valid item_id length 63 chars accepted
+[PASS] T09b | rc=2 | Over-max item_id length 64 chars rejected
+[PASS] T10 | rc=2 | Over-max CSV line > 511 chars rejected safely
+[PASS] T11a | rc=0 | Out-of-stock mix: billable subtotal (1 OK = 1000 cents)
+[PASS] T11b | rc=0 | Out-of-stock mix: held-back (3 OVER_STOCK = 6550 cents)
+[PASS] T12 | rc=0 | All rows out of stock: billable subtotal is 0 cents
+[PASS] T13a | rc=0 | Menu update exact stock boundary (ITEM-0001 qty 6->24 stays OK)
+[PASS] T13b | rc=0 | Menu update 1 over stock (ITEM-0001 qty 6->25 flips OVER_STOCK)
+[PASS] T14a | rc=2 | Invalid CSV (6 bad rows rejected)
+[PASS] T14b | rc=2 | Duplicate item_id rejected in CSV
+[PASS] T14c | rc=2 | Line total integer overflow rejected
+[PASS] T15a | rc=0 | Menu invalid choice rejected + clean exit
+[PASS] T15b | rc=0 | Menu malformed quantities rejected (0, -3, 2.5, abc, 3 4, overflow, 520 chars)
+[PASS] T16a | rc=1 | Corrupt END footer rejected on --store
+[PASS] T16b | rc=1 | Truncated snapshot missing END footer rejected
+[PASS] T16c | rc=1 | Wrong snapshot magic header rejected
+[PASS] T16d | rc=1 | Trailing garbage after END footer rejected
+[PASS] T16e | rc=0 | In-menu option 5 rejects corrupt snapshot and keeps 24 records
+=== Summary: 27 passed, 0 failed ===
+
+--- DETAILED OBSERVED OUTPUTS ---
+
+================================================================================
+[T02] Missing CSV file
+Command:   ./menu_cli does-not-exist.csv
+Exit code: 1
+STDERR:
+ERROR: Cannot open CSV file 'does-not-exist.csv': No such file or directory
+
+================================================================================
+[T03] Zero-byte empty CSV
+Command:   ./menu_cli synthetic-zero-byte.csv
+Exit code: 1
+STDERR:
+ERROR: Input CSV file 'synthetic-zero-byte.csv' is empty (0 bytes).
+
+================================================================================
+[T04] Header-only empty CSV
+Command:   ./menu_cli synthetic-empty.csv
+Exit code: 1
+STDERR:
+ERROR: Input CSV file 'synthetic-empty.csv' has a header but 0 data rows.
+
+================================================================================
+[T05] Whitespace-only CSV
+Command:   ./menu_cli synthetic-whitespace.csv
+Exit code: 1
+STDERR:
+ERROR: Input CSV file 'synthetic-whitespace.csv' starts with a blank header line.
+
+================================================================================
+[T06] Bad CSV header
+Command:   ./menu_cli synthetic-bad-header.csv
+Exit code: 1
+STDERR:
+ERROR: Unexpected CSV header on line 1.
+  Expected: item_id,name,quantity,unit_price,stock
+  Found:    id,item_name,qty,price,avail
+
+================================================================================
+[T07] Exact max valid name (127 chars) + save/reload
+Command:   ./menu_cli synthetic-name-127.csv
+Exit code: 0
+STDOUT:
+
+=============================================================================
+INVENTORY BILLING CLI - TASK 03 MENU
+Records loaded: 1 | Source: synthetic-name-127.csv | Store: inventory-store.txt
+=============================================================================
+  1. Show inventory and invoice totals report
+  2. Add a new inventory record (strict quantity & field checks)
+  3. Update quantity of an existing item (strict quantity check)
+  4. Save records to snapshot file (checked I/O + END footer)
+  5. Reload records from snapshot file (verify integrity)
+  6. Load records from a CSV file
+  0. Exit
+Enter choice (0-6): 
+=============================================================================
+INVENTORY BILLING CLI - TASK 03 MENU REPORT (INTEGER CENTS)
+Source: synthetic-name-127.csv
+Bounds: MAX_RECORDS=1024, ITEM_ID_CAP=64, NAME_CAP=128, MAX_LINE_LEN=512
+Note:   unit_price is integer cents (100 cents = 1.00 unit); no currency symbol.
+=============================================================================
+
+ITEM_ID    | NAME         |  QTY | UNIT_CENTS | STOCK | LINE_CENTS | STATUS    
+-----------+--------------+------+------------+-------+------------+-----------
+SYN-MAX    | NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN |    2 |        150 |     5 |        300 | OK        
+
+-----------------------------------------------------------------------------
+SUMMARY
+  Records loaded        : 1
+  Billable rows (OK)    : 1 (units: 2)
+  Over-stock rows       : 0 (quantity > stock, held back from billing)
+  Billable subtotal     : 300 cents (3.00 units)
+  Held-back (over-stock): 0 cents (0.00 units)
+  Raw all-valid total   : 300 cents (3.00 units, units qty: 2)
+-----------------------------------------------------------------------------
+
+=============================================================================
+INVENTORY BILLING CLI - TASK 03 MENU
+Records loaded: 1 | Source: synthetic-name-127.csv | Store: inventory-store.txt
+=============================================================================
+  1. Show inventory and invoice totals report
+  2. Add a new inventory record (strict quantity & field checks)
+  3. Update quantity of an existing item (strict quantity check)
+  4. Save records to snapshot file (checked I/O + END footer)
+  5. Reload records from snapshot file (verify integrity)
+  6. Load records from a CSV file
+  0. Exit
+Enter choice (0-6): Snapshot path [Enter for 'inventory-store.txt']: SAVED: 1 records written to 'test-out-d07.txt' (SWYNEX_INV_V1 + END footer).
+
+=============================================================================
+INVENTORY BILLING CLI - TASK 03 MENU
+Records loaded: 1 | Source: synthetic-name-127.csv | Store: test-out-d07.txt
+=============================================================================
+  1. Show inventory and invoice totals report
+  2. Add a new inventory record (strict quantity & field checks)
+  3. Update quantity of an existing item (strict quantity check)
+  4. Save records to snapshot file (checked I/O + END footer)
+  5. Reload records from snapshot file (verify integrity)
+  6. Load records from a CSV file
+  0. Exit
+Enter choice (0-6): Snapshot path to load [Enter for 'test-out-d07.txt']: RELOADED: 1 records from 'test-out-d07.txt' (integrity check PASS).
+
+=============================================================================
+INVENTORY BILLING CLI - TASK 03 MENU
+Records loaded: 1 | Source: test-out-d07.txt | Store: test-out-d07.txt
+=============================================================================
+  1. Show inventory and invoice totals report
+  2. Add a new inventory record (strict quantity & field checks)
+  3. Update quantity of an existing item (strict quantity check)
+  4. Save records to snapshot file (checked I/O + END footer)
+  5. Reload records from snapshot file (verify integrity)
+  6. Load records from a CSV file
+  0. Exit
+Enter choice (0-6): Exiting Inventory Billing CLI. Goodbye.
+
+================================================================================
+[T08] Over-max name (128 chars)
+Command:   ./menu_cli synthetic-name-128.csv
+Exit code: 2
+STDERR:
+ROW ERROR [line 2] (SYN-OVR): name exceeds max length (127 chars).
+
+================================================================================
+[T09a] Exact max valid item_id (63 chars)
+Command:   ./menu_cli synthetic-id-63.csv
+Exit code: 0
+STDOUT:
+
+=============================================================================
+INVENTORY BILLING CLI - TASK 03 MENU
+Records loaded: 1 | Source: synthetic-id-63.csv | Store: inventory-store.txt
+=============================================================================
+  1. Show inventory and invoice totals report
+  2. Add a new inventory record (strict quantity & field checks)
+  3. Update quantity of an existing item (strict quantity check)
+  4. Save records to snapshot file (checked I/O + END footer)
+  5. Reload records from snapshot file (verify integrity)
+  6. Load records from a CSV file
+  0. Exit
+Enter choice (0-6): 
+=============================================================================
+INVENTORY BILLING CLI - TASK 03 MENU REPORT (INTEGER CENTS)
+Source: synthetic-id-63.csv
+Bounds: MAX_RECORDS=1024, ITEM_ID_CAP=64, NAME_CAP=128, MAX_LINE_LEN=512
+Note:   unit_price is integer cents (100 cents = 1.00 unit); no currency symbol.
+=============================================================================
+
+ITEM_ID    | NAME         |  QTY | UNIT_CENTS | STOCK | LINE_CENTS | STATUS    
+-----------+--------------+------+------------+-------+------------+-----------
+IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII | Valid Max ID |    1 |        200 |     3 |        200 | OK        
+
+-----------------------------------------------------------------------------
+SUMMARY
+  Records loaded        : 1
+  Billable rows (OK)    : 1 (units: 1)
+  Over-stock rows       : 0 (quantity > stock, held back from billing)
+  Billable subtotal     : 200 cents (2.00 units)
+  Held-back (over-stock): 0 cents (0.00 units)
+  Raw all-valid total   : 200 cents (2.00 units, units qty: 1)
+-----------------------------------------------------------------------------
+
+=============================================================================
+INVENTORY BILLING CLI - TASK 03 MENU
+Records loaded: 1 | Source: synthetic-id-63.csv | Store: inventory-store.txt
+=============================================================================
+  1. Show inventory and invoice totals report
+  2. Add a new inventory record (strict quantity & field checks)
+  3. Update quantity of an existing item (strict quantity check)
+  4. Save records to snapshot file (checked I/O + END footer)
+  5. Reload records from snapshot file (verify integrity)
+  6. Load records from a CSV file
+  0. Exit
+Enter choice (0-6): Exiting Inventory Billing CLI. Goodbye.
+
+================================================================================
+[T09b] Over-max item_id (64 chars)
+Command:   ./menu_cli synthetic-id-64.csv
+Exit code: 2
+STDERR:
+ROW ERROR [line 2] (IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII): item_id exceeds max length (63 chars).
+
+================================================================================
+[T10] Over-max CSV line (> 511 chars)
+Command:   ./menu_cli synthetic-long-line.csv
+Exit code: 2
+STDERR:
+ROW ERROR [line 2]: Line exceeds bounded buffer (511 chars).
+
+================================================================================
+[T11] Out-of-stock boundary mix
+Command:   ./menu_cli synthetic-out-of-stock.csv
+Exit code: 0
+STDOUT:
+
+=============================================================================
+INVENTORY BILLING CLI - TASK 03 MENU
+Records loaded: 4 | Source: synthetic-out-of-stock.csv | Store: inventory-store.txt
+=============================================================================
+  1. Show inventory and invoice totals report
+  2. Add a new inventory record (strict quantity & field checks)
+  3. Update quantity of an existing item (strict quantity check)
+  4. Save records to snapshot file (checked I/O + END footer)
+  5. Reload records from snapshot file (verify integrity)
+  6. Load records from a CSV file
+  0. Exit
+Enter choice (0-6): 
+=============================================================================
+INVENTORY BILLING CLI - TASK 03 MENU REPORT (INTEGER CENTS)
+Source: synthetic-out-of-stock.csv
+Bounds: MAX_RECORDS=1024, ITEM_ID_CAP=64, NAME_CAP=128, MAX_LINE_LEN=512
+Note:   unit_price is integer cents (100 cents = 1.00 unit); no currency symbol.
+=============================================================================
+
+ITEM_ID    | NAME         |  QTY | UNIT_CENTS | STOCK | LINE_CENTS | STATUS    
+-----------+--------------+------+------------+-------+------------+-----------
+SYN-EQ01   | Exact Stock Item |    5 |        200 |     5 |       1000 | OK        
+SYN-OV01   | One Over Stock |    6 |        200 |     5 |       1200 | OVER_STOCK
+SYN-ZR01   | Zero Stock Item |    1 |        350 |     0 |        350 | OVER_STOCK
+SYN-LG01   | Large Shortfall |   50 |        100 |     2 |       5000 | OVER_STOCK
+
+-----------------------------------------------------------------------------
+SUMMARY
+  Records loaded        : 4
+  Billable rows (OK)    : 1 (units: 5)
+  Over-stock rows       : 3 (quantity > stock, held back from billing)
+  Billable subtotal     : 1000 cents (10.00 units)
+  Held-back (over-stock): 6550 cents (65.50 units)
+  Raw all-valid total   : 7550 cents (75.50 units, units qty: 62)
+-----------------------------------------------------------------------------
+NOTE: 3 row(s) exceeded available stock and were excluded from the
+      billable subtotal. Review those rows before finalizing an invoice.
+
+=============================================================================
+INVENTORY BILLING CLI - TASK 03 MENU
+Records loaded: 4 | Source: synthetic-out-of-stock.csv | Store: inventory-store.txt
+=============================================================================
+  1. Show inventory and invoice totals report
+  2. Add a new inventory record (strict quantity & field checks)
+  3. Update quantity of an existing item (strict quantity check)
+  4. Save records to snapshot file (checked I/O + END footer)
+  5. Reload records from snapshot file (verify integrity)
+  6. Load records from a CSV file
+  0. Exit
+Enter choice (0-6): Exiting Inventory Billing CLI. Goodbye.
+
+================================================================================
+[T12] All rows out of stock
+Command:   ./menu_cli synthetic-all-out-of-stock.csv
+Exit code: 0
+STDOUT:
+
+=============================================================================
+INVENTORY BILLING CLI - TASK 03 MENU
+Records loaded: 2 | Source: synthetic-all-out-of-stock.csv | Store: inventory-store.txt
+=============================================================================
+  1. Show inventory and invoice totals report
+  2. Add a new inventory record (strict quantity & field checks)
+  3. Update quantity of an existing item (strict quantity check)
+  4. Save records to snapshot file (checked I/O + END footer)
+  5. Reload records from snapshot file (verify integrity)
+  6. Load records from a CSV file
+  0. Exit
+Enter choice (0-6): 
+=============================================================================
+INVENTORY BILLING CLI - TASK 03 MENU REPORT (INTEGER CENTS)
+Source: synthetic-all-out-of-stock.csv
+Bounds: MAX_RECORDS=1024, ITEM_ID_CAP=64, NAME_CAP=128, MAX_LINE_LEN=512
+Note:   unit_price is integer cents (100 cents = 1.00 unit); no currency symbol.
+=============================================================================
+
+ITEM_ID    | NAME         |  QTY | UNIT_CENTS | STOCK | LINE_CENTS | STATUS    
+-----------+--------------+------+------------+-------+------------+-----------
+SYN-AO01   | Out One      |    4 |        300 |     0 |       1200 | OVER_STOCK
+SYN-AO02   | Out Two      |   10 |        125 |     3 |       1250 | OVER_STOCK
+
+-----------------------------------------------------------------------------
+SUMMARY
+  Records loaded        : 2
+  Billable rows (OK)    : 0 (units: 0)
+  Over-stock rows       : 2 (quantity > stock, held back from billing)
+  Billable subtotal     : 0 cents (0.00 units)
+  Held-back (over-stock): 2450 cents (24.50 units)
+  Raw all-valid total   : 2450 cents (24.50 units, units qty: 14)
+-----------------------------------------------------------------------------
+NOTE: 2 row(s) exceeded available stock and were excluded from the
+      billable subtotal. Review those rows before finalizing an invoice.
+
+=============================================================================
+INVENTORY BILLING CLI - TASK 03 MENU
+Records loaded: 2 | Source: synthetic-all-out-of-stock.csv | Store: inventory-store.txt
+=============================================================================
+  1. Show inventory and invoice totals report
+  2. Add a new inventory record (strict quantity & field checks)
+  3. Update quantity of an existing item (strict quantity check)
+  4. Save records to snapshot file (checked I/O + END footer)
+  5. Reload records from snapshot file (verify integrity)
+  6. Load records from a CSV file
+  0. Exit
+Enter choice (0-6): Exiting Inventory Billing CLI. Goodbye.
+
+================================================================================
+[T13] In-menu stock boundary flip (ITEM-0001: 6->24 OK, 24->25 OVER_STOCK)
+Command:   ./menu_cli
+Exit code: 0
+STDOUT:
+
+=============================================================================
+INVENTORY BILLING CLI - TASK 03 MENU
+Records loaded: 24 | Source: practice-data.csv | Store: inventory-store.txt
+=============================================================================
+  1. Show inventory and invoice totals report
+  2. Add a new inventory record (strict quantity & field checks)
+  3. Update quantity of an existing item (strict quantity check)
+  4. Save records to snapshot file (checked I/O + END footer)
+  5. Reload records from snapshot file (verify integrity)
+  6. Load records from a CSV file
+  0. Exit
+Enter choice (0-6): Enter item_id to update (e.g. ITEM-0001): Current: ITEM-0001 | Sample B | qty=6 | unit_cents=105 | stock=24 | status=OK
+Enter new quantity (whole number >= 1): UPDATED: ITEM-0001 qty 6 -> 24 | line_cents=2520 | status=OK
+
+=============================================================================
+INVENTORY BILLING CLI - TASK 03 MENU
+Records loaded: 24 | Source: practice-data.csv | Store: inventory-store.txt
+=============================================================================
+  1. Show inventory and invoice totals report
+  2. Add a new inventory record (strict quantity & field checks)
+  3. Update quantity of an existing item (strict quantity check)
+  4. Save records to snapshot file (checked I/O + END footer)
+  5. Reload records from snapshot file (verify integrity)
+  6. Load records from a CSV file
+  0. Exit
+Enter choice (0-6): Enter item_id to update (e.g. ITEM-0001): Current: ITEM-0001 | Sample B | qty=24 | unit_cents=105 | stock=24 | status=OK
+Enter new quantity (whole number >= 1): UPDATED: ITEM-0001 qty 24 -> 25 | line_cents=2625 | status=OVER_STOCK
+NOTE: Quantity exceeds stock (25 > 24); flagged OVER_STOCK.
+
+=============================================================================
+INVENTORY BILLING CLI - TASK 03 MENU
+Records loaded: 24 | Source: practice-data.csv | Store: inventory-store.txt
+=============================================================================
+  1. Show inventory and invoice totals report
+  2. Add a new inventory record (strict quantity & field checks)
+  3. Update quantity of an existing item (strict quantity check)
+  4. Save records to snapshot file (checked I/O + END footer)
+  5. Reload records from snapshot file (verify integrity)
+  6. Load records from a CSV file
+  0. Exit
+Enter choice (0-6): Exiting Inventory Billing CLI. Goodbye.
+
+================================================================================
+[T14a] Invalid CSV (6 bad rows)
+Command:   ./menu_cli synthetic-invalid.csv
+Exit code: 2
+STDERR:
+ROW ERROR [line 3] (SYN-0002): missing numeric value.
+ROW ERROR [line 4] (SYN-0003): negative value is not allowed.
+ROW ERROR [line 5] (SYN-0004): not a pure integer (decimals, spaces, or letters rejected).
+ROW ERROR [line 6] (SYN-0005): value must be greater than zero.
+ROW ERROR [line 7] (SYN-0006): not a pure integer (decimals, spaces, or letters rejected).
+ROW ERROR [line 8] (SYN-0007): delimiter character ('|' or ',') is not allowed in text field.
+
+================================================================================
+[T14b] Duplicate item_id CSV
+Command:   ./menu_cli synthetic-duplicate-id.csv
+Exit code: 2
+STDERR:
+ROW ERROR [line 3] (SYN-DUP1): duplicate item_id is not allowed.
+
+================================================================================
+[T14c] Integer multiply overflow CSV
+Command:   ./menu_cli synthetic-overflow.csv
+Exit code: 2
+STDERR:
+ROW ERROR [line 2] (SYN-OVFL): line total integer overflow.
+
+================================================================================
+[T16a] Corrupt END footer snapshot
+Command:   ./menu_cli --store synthetic-corrupt-store.txt
+Exit code: 1
+STDERR:
+ERROR: Store integrity check FAILED for 'synthetic-corrupt-store.txt'.
+  Footer expected: count=2 billable=9999 held=0 raw=9999
+  Actual reloaded: count=2 billable=1275 held=0 raw=1275
+
+================================================================================
+[T16b] Truncated snapshot missing END footer
+Command:   ./menu_cli --store synthetic-truncated-store.txt
+Exit code: 1
+STDERR:
+ERROR: Truncated store file 'synthetic-truncated-store.txt' (missing END integrity footer).
+
+================================================================================
+[T16c] Bad snapshot magic header
+Command:   ./menu_cli --store synthetic-bad-magic-store.txt
+Exit code: 1
+STDERR:
+ERROR: Invalid store magic header in 'synthetic-bad-magic-store.txt'.
+  Expected: SWYNEX_INV_V1
+  Found:    WRONG_HEADER_V0
+
+================================================================================
+[T16d] Trailing garbage after END footer
+Command:   ./menu_cli --store synthetic-trailing-store.txt
+Exit code: 1
+STDERR:
+ERROR: Unexpected trailing data after END footer at line 4.
+
+================================================================================
+[T16e] Menu option 5 rejects corrupt snapshot (keeps 24 rows)
+Command:   ./menu_cli
+Exit code: 0
+STDOUT:
+
+=============================================================================
+INVENTORY BILLING CLI - TASK 03 MENU
+Records loaded: 24 | Source: practice-data.csv | Store: inventory-store.txt
+=============================================================================
+  1. Show inventory and invoice totals report
+  2. Add a new inventory record (strict quantity & field checks)
+  3. Update quantity of an existing item (strict quantity check)
+  4. Save records to snapshot file (checked I/O + END footer)
+  5. Reload records from snapshot file (verify integrity)
+  6. Load records from a CSV file
+  0. Exit
+Enter choice (0-6): Snapshot path to load [Enter for 'inventory-store.txt']: 
+=============================================================================
+INVENTORY BILLING CLI - TASK 03 MENU
+Records loaded: 24 | Source: practice-data.csv | Store: inventory-store.txt
+=============================================================================
+  1. Show inventory and invoice totals report
+  2. Add a new inventory record (strict quantity & field checks)
+  3. Update quantity of an existing item (strict quantity check)
+  4. Save records to snapshot file (checked I/O + END footer)
+  5. Reload records from snapshot file (verify integrity)
+  6. Load records from a CSV file
+  0. Exit
+Enter choice (0-6): Exiting Inventory Billing CLI. Goodbye.
+STDERR:
+ERROR: Store integrity check FAILED for 'synthetic-corrupt-store.txt'.
+  Footer expected: count=2 billable=9999 held=0 raw=9999
+  Actual reloaded: count=2 billable=1275 held=0 raw=1275
+RELOAD FAILED: current in-memory records were kept unchanged.

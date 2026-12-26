@@ -1,0 +1,3 @@
+item_id,name,quantity,unit_price,stock
+SYN-DUP1,First Copy,2,100,5
+SYN-DUP1,Second Copy,1,150,5

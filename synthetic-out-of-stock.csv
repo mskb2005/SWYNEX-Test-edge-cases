@@ -1,0 +1,5 @@
+item_id,name,quantity,unit_price,stock
+SYN-EQ01,Exact Stock Item,5,200,5
+SYN-OV01,One Over Stock,6,200,5
+SYN-ZR01,Zero Stock Item,1,350,0
+SYN-LG01,Large Shortfall,50,100,2
